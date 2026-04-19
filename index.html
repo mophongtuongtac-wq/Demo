@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Mô phỏng cấu tạo nguyên tử</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#e3f2fd,#e8f5e9);
+    text-align:center;
+}
+
+h1{color:#2c3e50}
+
+.container{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    flex-wrap:wrap;
+}
+
+/* ===== NGUYÊN TỬ ===== */
+.atom{
+    position:relative;
+    width:420px;
+    height:420px;
+    border-radius:50%;
+    background:#e3f2fd;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+}
+
+/* Hạt nhân */
+.nucleus{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:90px;
+    height:90px;
+    background:#ef5350;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:13px;
+}
+
+/* Quỹ đạo */
+.orbit{
+    position:absolute;
+    top:50%;
+    left:50%;
+    border:2px dashed #90caf9;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+}
+
+/* Electron */
+.electron{
+    position:absolute;
+    width:12px;
+    height:12px;
+    background:#4caf50;
+    border-radius:50%;
+    top:50%;
+    left:50%;
+    transform-origin:0 0;
+}
+
+/* Quay electron */
+@keyframes rotate {
+    from{transform:rotate(0deg) translateX(var(--r));}
+    to{transform:rotate(360deg) translateX(var(--r));}
+}
+
+/* ===== ĐIỀU KHIỂN ===== */
+.controls{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    width:280px;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+
+button{
+    margin:4px;
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    background:#42a5f5;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{background:#1e88e5}
+
+.info{
+    margin-top:10px;
+    background:#f1f8e9;
+    padding:10px;
+    border-radius:8px;
+    text-align:left;
+}
+</style>
+</head>
+
+<body>
+<h1>🔬 Mô phỏng cấu tạo nguyên tử</h1>
+
+<div class="container">
+    <div class="atom" id="atom">
+        <div class="nucleus" id="nucleus"></div>
+    </div>
+
+    <div class="controls">
+        <h3>⚙ Điều chỉnh</h3>
+
+        Proton: <span id="p">1</span><br>
+        <button onclick="addP(1)">+ Proton</button>
+        <button onclick="addP(-1)">− Proton</button><br><br>
+
+        Neutron: <span id="n">0</span><br>
+        <button onclick="addN(1)">+ Neutron</button>
+        <button onclick="addN(-1)">− Neutron</button><br><br>
+
+        Electron: <span id="e">1</span><br>
+        <button onclick="addE(1)">+ Electron</button>
+        <button onclick="addE(-1)">− Electron</button>
+
+        <div class="info">
+            <b>Nguyên tố:</b> <span id="element"></span><br>
+            <b>Số khối:</b> <span id="mass"></span><br>
+            <b>Điện tích:</b> <span id="charge"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+let p=1,n=0,e=1;
+
+const elements=["","Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon"];
+
+function update(){
+    document.getElementById("p").innerText=p;
+    document.getElementById("n").innerText=n;
+    document.getElementById("e").innerText=e;
+
+    document.getElementById("element").innerText=elements[p]||"Nguyên tố khác";
+    document.getElementById("mass").innerText=p+n;
+    document.getElementById("charge").innerText=p-e;
+    document.getElementById("nucleus").innerText=p+"p\n"+n+"n";
+
+    drawElectrons();
+}
+
+function drawElectrons(){
+    const atom=document.getElementById("atom");
+    atom.querySelectorAll(".orbit").forEach(o=>o.remove());
+
+    // Tối đa 5 lớp
+    let shells=[2,8,18,32,50];
+    let remain=e;
+
+    const nucleusRadius=45;
+    const maxRadius=200;
+    const gap=30;
+
+    let radius=nucleusRadius+gap;
+
+    for(let i=0;i<shells.length && remain>0;i++){
+        let count=Math.min(shells[i],remain);
+        remain-=count;
+
+        if(radius>maxRadius) break;
+
+        let orbit=document.createElement("div");
+        orbit.className="orbit";
+        orbit.style.width=radius*2+"px";
+        orbit.style.height=radius*2+"px";
+
+        for(let j=0;j<count;j++){
+            let el=document.createElement("div");
+            el.className="electron";
+            el.style.setProperty("--r",radius+"px");
+            el.style.animation=`rotate ${6+Math.random()*4}s linear infinite`;
+            el.style.animationDelay=`-${j}s`;
+            orbit.appendChild(el);
+        }
+
+        atom.appendChild(orbit);
+        radius+=gap;
+    }
+}
+
+function addP(x){p=Math.max(1,p+x);update();}
+function addN(x){n=Math.max(0,n+x);update();}
+function addE(x){e=Math.max(0,e+x);update();}
+
+update();
+</script>
+</body>
+</html>
